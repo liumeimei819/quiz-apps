@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>材质灯光复习测验</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  color: #e0e0e0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.container {
+  width: 100%;
+  max-width: 800px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 20px;
+  padding: 30px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+h1 {
+  text-align: center;
+  font-size: 2em;
+  background: linear-gradient(135deg, #f6d365, #fda085);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.subtitle {
+  text-align: center;
+  color: #888;
+  margin-bottom: 25px;
+  font-size: 0.9em;
+}
+
+/* Start Screen */
+.start-screen { text-align: center; }
+.mode-select {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.mode-btn {
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  color: #e0e0e0;
+  cursor: pointer;
+  font-size: 1em;
+  transition: all 0.3s;
+  font-family: inherit;
+}
+.mode-btn:hover, .mode-btn.active {
+  border-color: #f6d365;
+  background: rgba(246,211,101,0.15);
+  color: #f6d365;
+}
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+  text-align: left;
+}
+.cat-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: all 0.2s;
+}
+.cat-check:hover { background: rgba(255,255,255,0.08); }
+.cat-check input { accent-color: #f6d365; width: 16px; height: 16px; }
+.btn-start {
+  margin-top: 20px;
+  padding: 14px 50px;
+  font-size: 1.1em;
+  border-radius: 30px;
+  border: none;
+  background: linear-gradient(135deg, #f6d365, #fda085);
+  color: #1a1a2e;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.3s, box-shadow 0.3s;
+  font-family: inherit;
+}
+.btn-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(246,211,101,0.3);
+}
+.btn-start:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Quiz Screen */
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.progress-info {
+  font-size: 0.9em;
+  color: #aaa;
+}
+.progress-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f6d365, #fda085);
+  border-radius: 3px;
+  transition: width 0.4s;
+}
+.category-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(246,211,101,0.15);
+  color: #f6d365;
+  font-size: 0.8em;
+  margin-bottom: 10px;
+}
+.question-num {
+  font-size: 0.85em;
+  color: #888;
+  margin-bottom: 8px;
+}
+.question-text {
+  font-size: 1.15em;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  color: #fff;
+}
+.options-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.option-item {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 1em;
+  line-height: 1.4;
+}
+.option-item:hover { border-color: rgba(246,211,101,0.5); background: rgba(246,211,101,0.08); }
+.option-item.selected { border-color: #f6d365; background: rgba(246,211,101,0.2); }
+.option-item.correct { border-color: #4caf50; background: rgba(76,175,80,0.2); }
+.option-item.wrong { border-color: #f44336; background: rgba(244,67,54,0.2); }
+.option-item.disabled { pointer-events: none; }
+.option-letter {
+  display: inline-block;
+  width: 28px; height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  margin-right: 10px;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+.explanation {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 10px;
+  background: rgba(76,175,80,0.1);
+  border: 1px solid rgba(76,175,80,0.2);
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: #a5d6a7;
+}
+.btn-next {
+  margin-top: 20px;
+  padding: 12px 36px;
+  border-radius: 25px;
+  border: none;
+  background: linear-gradient(135deg, #f6d365, #fda085);
+  color: #1a1a2e;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1em;
+  font-family: inherit;
+  transition: transform 0.3s;
+}
+.btn-next:hover { transform: translateY(-2px); }
+.quiz-buttons { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* Result Screen */
+.result-screen { text-align: center; }
+.score-circle {
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: conic-gradient(#f6d365 var(--score-pct), rgba(255,255,255,0.1) var(--score-pct));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px auto;
+  position: relative;
+}
+.score-inner {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: #1a1a2e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.score-number { font-size: 2.2em; font-weight: bold; color: #f6d365; }
+.score-label { font-size: 0.8em; color: #888; }
+.result-msg { font-size: 1.2em; margin: 10px 0; }
+.result-detail { color: #aaa; margin: 15px 0; line-height: 1.8; }
+.category-scores { text-align: left; margin: 15px 0; }
+.cat-score-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border-radius: 8px; margin: 4px 0;
+  background: rgba(255,255,255,0.03);
+}
+.cat-score-bar {
+  flex: 1; height: 6px; background: rgba(255,255,255,0.1);
+  border-radius: 3px; margin: 0 12px; overflow: hidden;
+}
+.cat-score-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.6s;
+}
+.btn-restart {
+  margin-top: 15px;
+  padding: 12px 40px;
+  border-radius: 25px;
+  border: none;
+  background: linear-gradient(135deg, #f6d365, #fda085);
+  color: #1a1a2e;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1em;
+  font-family: inherit;
+  transition: transform 0.3s;
+}
+.btn-restart:hover { transform: translateY(-2px); }
+.btn-review {
+  margin-top: 10px;
+  padding: 10px 30px;
+  border-radius: 25px;
+  border: 2px solid rgba(255,255,255,0.3);
+  background: transparent;
+  color: #e0e0e0;
+  cursor: pointer;
+  font-size: 0.9em;
+  font-family: inherit;
+  transition: all 0.3s;
+}
+.btn-review:hover { border-color: #f6d365; color: #f6d365; }
+
+.hidden { display: none; }
+
+@media (max-width: 600px) {
+  .container { padding: 20px 15px; }
+  h1 { font-size: 1.5em; }
+  .question-text { font-size: 1em; }
+  .category-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+// ==================== 题库 ====================
+const allQuestions = [
+  // ========== 一、Maya基础 & Arnold渲染器 ==========
+  {
+    id: 1, category: "Maya基础", difficulty: 1,
+    q: "在Maya中，行业广泛使用、能够渲染出写实风格的Arnold渲染器，在使用前需要先做什么？",
+    options: ["直接点击渲染按钮即可", "先加载Arnold插件(plug-in)，再使用Arnold渲染器", "必须先安装第三方插件", "只能通过命令行启动"],
+    answer: 1,
+    explanation: "在Maya中使用Arnold渲染器，需要先加载Arnold插件(plug-in)，再使用Arnold渲染器。Arnold可以渲染出写实风格的画面，有影子、有层次，在行业广泛使用。"
+  },
+  {
+    id: 2, category: "Maya基础", difficulty: 1,
+    q: "Arnold渲染器在行业中主要用于什么风格的渲染？",
+    options: ["卡通风格渲染", "写实风格渲染，有影子、有层次", "线框渲染", "水墨风格渲染"],
+    answer: 1,
+    explanation: "Arnold渲染器渲染出的画面是写实风格的，有影子、有层次，在影视行业广泛使用。"
+  },
+
+  // ========== 二、Sky Dome Light ==========
+  {
+    id: 3, category: "Sky Dome Light", difficulty: 1,
+    q: "Sky Dome Light 是什么类型的灯光？",
+    options: ["点光源", "聚光灯", "最常用的环境光之一", "平行光"],
+    answer: 2,
+    explanation: "Sky Dome Light是最常用的环境光之一，用于模拟天空环境光照。"
+  },
+  {
+    id: 4, category: "Sky Dome Light", difficulty: 2,
+    q: "Sky Dome Light的参数中，intensity和exposure分别代表什么？",
+    options: ["intensity=颜色, exposure=对比度", "intensity=强度, exposure=曝光", "intensity=大小, exposure=亮度", "intensity=范围, exposure=色温"],
+    answer: 1,
+    explanation: "Sky Dome Light的两个核心参数：intensity是强度，exposure是曝光度。"
+  },
+  {
+    id: 5, category: "Sky Dome Light", difficulty: 2,
+    q: "渲染时使用HDR贴图，需要将visibility下的哪个参数设为0？",
+    options: ["diffuse", "specular", "camera", "transmission"],
+    answer: 2,
+    explanation: "渲染使用HDR贴图时，需要将visibility下的camera设为0，这样HDR贴图只贡献光照但本身不在摄像机中可见。"
+  },
+  {
+    id: 6, category: "Sky Dome Light", difficulty: 1,
+    q: "HDRI的全称和中文含义是什么？",
+    options: ["High Dynamic Range Image，高动态范围图像", "High Definition Render Image，高清渲染图像", "High Density Range Image，高密度范围图像", "HD Render Interface，高清渲染接口"],
+    answer: 0,
+    explanation: "HDRI全称为 High Dynamic Range Image，即高动态范围图像。"
+  },
+  {
+    id: 7, category: "Sky Dome Light", difficulty: 2,
+    q: "HDR和EXR格式的图片相比JPG/PNG有什么优势？",
+    options: ["文件更小", "具有更高的宽容度，更容易产生丰富的环境光", "色彩更鲜艳", "不需要特殊软件打开"],
+    answer: 1,
+    explanation: "HDR和EXR格式图片相比JPG、PNG等格式具有更高的宽容度，更容易出现丰富的环境光，HDRI贴图一般用这两种格式。"
+  },
+  {
+    id: 8, category: "Sky Dome Light", difficulty: 3,
+    q: "在Maya中加载HDR贴图到Sky Dome Light的正确操作是？",
+    options: [
+      "直接把HDR文件拖入视口",
+      "点击Sky Dome Light的color选项→点击方格按钮→点击文件→加载HDR贴图",
+      "在材质编辑器中导入HDR",
+      "通过Maya命令行加载"
+    ],
+    answer: 1,
+    explanation: "加载HDR时，需要点击Sky Dome Light的color选项旁边的方格按钮，点击文件，然后加载对应的HDR贴图。"
+  },
+  {
+    id: 9, category: "Sky Dome Light", difficulty: 3,
+    q: "关于Sky Dome Light的范围，以下说法正确的是？",
+    options: [
+      "视口中看到的球体就是灯光的实际范围",
+      "视口中看到的是一个小球体图标，但灯光的实际范围为无限远",
+      "灯光范围可以通过缩放来调整",
+      "灯光范围可以通过移动来调整"
+    ],
+    answer: 1,
+    explanation: "Sky Dome Light在视口中显示为一个小球体图标，看上去范围很小，但灯光实际的范围为无限远。因此对Sky Dome Light进行缩放和移动操作是无效的，只有旋转能够改变光照的方向。"
+  },
+  {
+    id: 10, category: "Sky Dome Light", difficulty: 2,
+    q: "对Sky Dome Light进行什么操作才能改变光照的方向？",
+    options: ["缩放", "移动", "旋转", "以上都可以"],
+    answer: 2,
+    explanation: "Sky Dome Light的实际范围为无限远，因此缩放和移动无效，只有旋转能够改变光照的方向。"
+  },
+
+  // ========== 三、Ai Standard Surface ==========
+  {
+    id: 11, category: "Ai Standard Surface", difficulty: 1,
+    q: "Ai Standard Surface是什么？",
+    options: [
+      "Maya默认的Blinn材质",
+      "Arnold渲染器最常用的标准材质，制作材质时优先使用",
+      "一种灯光类型",
+      "一种渲染设置"
+    ],
+    answer: 1,
+    explanation: "Ai Standard Surface是Arnold渲染器最常用的标准材质，制作任何材质时优先使用该材质。"
+  },
+  {
+    id: 12, category: "Ai Standard Surface", difficulty: 2,
+    q: "Ai Standard Surface材质中，以下哪个不是其子属性分类？",
+    options: ["Base(漫反射)", "Specular(高光)", "Emission(自发光)", "Geometry(几何体)"],
+    answer: 2,
+    explanation: "Ai Standard Surface的主要子属性包括：Base(漫反射)、Specular(高光)、Transmission(透传)和Geometry(几何体)。Emission不在此列。"
+  },
+  {
+    id: 13, category: "Ai Standard Surface", difficulty: 2,
+    q: "Ai Standard Surface中，Weight参数的作用是什么？",
+    options: [
+      "控制材质颜色",
+      "控制每个子选项的启用程度，0=关闭，1=完全启用，0.5=启用一半",
+      "控制渲染质量",
+      "控制贴图大小"
+    ],
+    answer: 1,
+    explanation: "Weight控制每个子选项的启用程度：值为0时该选项关闭，值为1时完全启用，值为0.5时启用一半。例如Base的Weight为0意味着关闭漫反射。"
+  },
+  {
+    id: 14, category: "Ai Standard Surface", difficulty: 2,
+    q: "Base子属性中的Metalness参数，值为0和1分别代表什么？",
+    options: [
+      "0=完全金属，1=无金属度",
+      "0=无金属度，1=完全金属",
+      "0=粗糙，1=光滑",
+      "0=透明，1=不透明"
+    ],
+    answer: 1,
+    explanation: "Base-Metalness：金属度参数，0表示无金属度(非金属)，1表示完全金属。"
+  },
+  {
+    id: 15, category: "Ai Standard Surface", difficulty: 3,
+    q: "Specular中的Roughness(粗糙度)参数，0和1分别代表什么状态？",
+    options: [
+      "0=完全粗糙，1=完全光滑",
+      "0=完全不反射，1=完全反射",
+      "0=完全光滑反射，1=完全粗糙",
+      "0=金属质感，1=非金属质感"
+    ],
+    answer: 2,
+    explanation: "Roughness粗糙度：0时无粗糙，为完全光滑的反射；1时为完全粗糙。"
+  },
+  {
+    id: 16, category: "Ai Standard Surface", difficulty: 2,
+    q: "Specular中IOR的全称是什么？水和空气的IOR值分别是多少？",
+    options: [
+      "Index Of Refraction，水1.0，空气1.5",
+      "Index Of Refraction，水1.5，空气1.0",
+      "Internal Optical Ratio，水1.33，空气1.5",
+      "Intensity Of Reflect，水1.5，空气1.0"
+    ],
+    answer: 1,
+    explanation: "IOR全称是 Index Of Refraction(折射率)。水的IOR是1.5，空气的IOR是1.0。"
+  },
+  {
+    id: 17, category: "Ai Standard Surface", difficulty: 3,
+    q: "Specular中的Anisotropy(各向异性)参数主要用于模拟什么效果？",
+    options: [
+      "透明玻璃效果", "拉丝金属(如不锈钢锅底)效果", "皮肤散射效果", "镜面反射效果"
+    ],
+    answer: 1,
+    explanation: "Anisotropy控制各向异性的强度，主要用于模拟拉丝金属效果，如不锈钢锅底的一圈一圈的纹路。"
+  },
+  {
+    id: 18, category: "Ai Standard Surface", difficulty: 3,
+    q: "Specular中的Rotation参数用于控制什么？",
+    options: ["粗糙度的方向", "各向异性(Anisotropy)的角度", "高光的旋转方向", "材质的UV旋转"],
+    answer: 1,
+    explanation: "Rotation参数用于控制各向异性(Anisotropy)的角度方向。"
+  },
+  {
+    id: 19, category: "Ai Standard Surface", difficulty: 3,
+    q: "Transmission中的Depth(深度)参数有什么作用？",
+    options: [
+      "控制物体的物理深度",
+      "控制内部Scatter颜色透明的程度——值小时以Color颜色为主，值大时透明程度增加、Scatter颜色影响增大",
+      "控制光照穿透深度",
+      "控制景深效果"
+    ],
+    answer: 1,
+    explanation: "Depth控制内部scatter颜色透明的程度。值较小时以Color颜色为主，scatter颜色影响小；值增大时透明程度增加，scatter颜色影响增加。效果取决于模型的大小，可以先给一个小值然后逐步调整。"
+  },
+  {
+    id: 20, category: "Ai Standard Surface", difficulty: 2,
+    q: "Transmission中的Scatter参数用于控制什么？",
+    options: [
+      "控制物体的散射光方向",
+      "次表面散射——半透明材质和半透明材质颜色",
+      "控制环境光散射",
+      "控制阴影散射"
+    ],
+    answer: 1,
+    explanation: "Scatter(散射)用于控制次表面散射效果，即半透明材质和半透明材质的颜色。"
+  },
+  {
+    id: 21, category: "Ai Standard Surface", difficulty: 2,
+    q: "Geometry子属性中的Opacity对应的功能是什么？",
+    options: ["控制凹凸效果", "Alpha透明度", "控制法线方向", "控制几何体细分"],
+    answer: 1,
+    explanation: "Geometry-Opacity即Alpha透明度，用于控制材质的不透明度。"
+  },
+  {
+    id: 22, category: "Ai Standard Surface", difficulty: 2,
+    q: "Geometry中的Bump Mapping用于什么？",
+    options: [
+      "控制材质颜色",
+      "法线(normal)贴图和凹凸(bump)贴图的选择入口",
+      "控制模型变形",
+      "控制位移贴图"
+    ],
+    answer: 1,
+    explanation: "Geometry-Bump Mapping 是法线(normal)贴图和凹凸(bump)贴图的选项入口。"
+  },
+
+  // ========== 四、渲染设置 ==========
+  {
+    id: 23, category: "渲染设置", difficulty: 1,
+    q: "在Maya中，修改渲染图像大小的路径是什么？",
+    options: [
+      "渲染设置→Arnold Renderer→Sampling",
+      "渲染设置→通用(Common)→图像大小(Image Size)",
+      "视图→图像大小",
+      "窗口→渲染编辑器→图像大小"
+    ],
+    answer: 1,
+    explanation: "渲染图像大小的路径为：渲染设置→通用(Common)→图像大小(Image Size)。"
+  },
+  {
+    id: 24, category: "渲染设置", difficulty: 2,
+    q: "调整Arnold采样质量的路径是什么？",
+    options: [
+      "渲染设置→通用→采样",
+      "渲染设置→Arnold Renderer→Sampling",
+      "渲染窗口→采样",
+      "材质编辑器→采样"
+    ],
+    answer: 1,
+    explanation: "采样设置路径：渲染设置→Arnold Renderer→Sampling。"
+  },
+  {
+    id: 25, category: "渲染设置", difficulty: 3,
+    q: "Arnold采样中，Camera(AA)和Transmission分别控制什么？",
+    options: [
+      "Camera(AA)=阴影采样，Transmission=反射采样",
+      "Camera(AA)=整体采样质量，Transmission=半透明部分的采样质量",
+      "Camera(AA)=抗锯齿，Transmission=景深",
+      "Camera(AA)=光照采样，Transmission=透明度采样"
+    ],
+    answer: 1,
+    explanation: "Camera(AA)控制整体采样质量；Transmission专门调整半透明部分的采样质量。"
+  },
+  {
+    id: 26, category: "渲染设置", difficulty: 2,
+    q: "提高采样参数会带来什么影响？",
+    options: [
+      "只改善渲染质量，不影响渲染时间",
+      "改善渲染质量减少噪点，但同时会增加渲染时间",
+      "只减少渲染时间，不影响质量",
+      "降低渲染质量但加快渲染速度"
+    ],
+    answer: 1,
+    explanation: "提高采样参数可以有效改善渲染质量、减少噪点，但同时也会增加渲染时间。"
+  },
+
+  // ========== 五、渲染窗口 ==========
+  {
+    id: 27, category: "渲染窗口", difficulty: 2,
+    q: "渲染窗口底部通常显示哪些信息？",
+    options: [
+      "只有渲染时间",
+      "分辨率、渲染时间和帧数、缩放比例、采样数、距离",
+      "只有当前帧数",
+      "只有采样数和分辨率"
+    ],
+    answer: 1,
+    explanation: "渲染窗口底部显示的信息包括：分辨率、渲染时间/帧数、缩放比例、采样数、距离等。"
+  },
+  {
+    id: 28, category: "渲染窗口", difficulty: 1,
+    q: "渲染窗口中控制渲染开始和停止的是什么？",
+    options: [
+      "菜单栏命令",
+      "渲染开始/停止渲染按钮",
+      "快捷键Ctrl+R",
+      "右键菜单"
+    ],
+    answer: 1,
+    explanation: "渲染窗口中有渲染开始/停止渲染按钮来控制渲染的启停。"
+  },
+
+  // ========== 六、材质节点窗口(Hypershader) ==========
+  {
+    id: 29, category: "材质节点窗口", difficulty: 1,
+    q: "Maya的材质节点编辑窗口叫什么？",
+    options: ["Shader Editor", "Node Editor", "Hypershader", "Material Graph"],
+    answer: 2,
+    explanation: "Maya的材质节点窗口叫Hypershader，是节点编辑窗口。"
+  },
+  {
+    id: 30, category: "材质节点窗口", difficulty: 2,
+    q: "在Hypershader中，如何把参数用节点来控制？",
+    options: [
+      "直接在属性面板输入数值",
+      "把参数用节点连接到属性上",
+      "通过脚本控制",
+      "以上都不对"
+    ],
+    answer: 1,
+    explanation: "在Hypershader中，可以把参数用节点连接到材质属性上，通过节点来控制参数值。"
+  },
+  {
+    id: 31, category: "材质节点窗口", difficulty: 2,
+    q: "AiColorCorrect节点的Out Color输出有几个通道？与Out Alpha有什么区别？",
+    options: [
+      "Out Color=1个通道，Out Alpha=3个通道",
+      "Out Color=RGB三个通道(有加号)，Out Alpha=单通道(无加号)",
+      "Out Color和Out Alpha都是单通道",
+      "Out Color和Out Alpha都是三个通道"
+    ],
+    answer: 1,
+    explanation: "Out Color输出的是RGB三个通道的颜色信息，接口处有加号标记；Out Alpha(输出Alpha/透明度）只有单个通道，接口处没有加号。"
+  },
+  {
+    id: 32, category: "材质节点窗口", difficulty: 3,
+    q: "AiColorCorrect节点中，Multiply和Add的作用分别是什么？",
+    options: [
+      "Multiply=在原图基础上乘上颜色，Add=在原图基础上加上颜色",
+      "Multiply=减去颜色，Add=除以颜色",
+      "Multiply=增加亮度，Add=降低亮度",
+      "Multiply=叠加纹理，Add=混合颜色"
+    ],
+    answer: 0,
+    explanation: "Multiply(乘)：在原图基础上乘上某种颜色；Add(加)：在原图基础上加上某种颜色。两者都是颜色调整的重要手段。"
+  },
+  {
+    id: 33, category: "材质节点窗口", difficulty: 2,
+    q: "AiColorCorrect节点中，Saturation和Contrast分别是什么？",
+    options: [
+      "Saturation=亮度，Contrast=色相",
+      "Saturation=饱和度，Contrast=对比度",
+      "Saturation=色温，Contrast=锐度",
+      "Saturation=透明度，Contrast=反射度"
+    ],
+    answer: 1,
+    explanation: "AiColorCorrect节点中：Saturation控制饱和度，Contrast控制对比度。"
+  },
+  {
+    id: 34, category: "材质节点窗口", difficulty: 2,
+    q: "Noise节点/Ai Cell Noise节点/Simplex Noise节点的作用是什么？",
+    options: [
+      "生成3D模型",
+      "生成噪点和波纹——基于特定算法的黑白纹理，有的均匀、有的细密、有的像水波",
+      "控制灯光强度",
+      "调整渲染采样"
+    ],
+    answer: 1,
+    explanation: "这些Noise节点用于生成噪点和波纹。波纹是基于特定算法的黑白纹理，种类多样——有的均匀、有的细密、有的像水波/海浪波纹。"
+  },
+  {
+    id: 35, category: "材质节点窗口", difficulty: 3,
+    q: "place2dTexture2节点的作用是什么？",
+    options: [
+      "仅用于加载外部贴图",
+      "加载外部贴图时自动生成(噪点波纹也有)，用于修改UV、控制贴图的移动/缩放/旋转",
+      "仅用于颜色校正",
+      "仅用于凹凸贴图"
+    ],
+    answer: 1,
+    explanation: "place2dTexture2节点：加载外部贴图时会自动生成(噪点和波纹节点也有)。用于修改UV、控制贴图的移动、缩放、旋转。如果贴图太大/太小/位置不对可以调整此节点。"
+  },
+  {
+    id: 36, category: "材质节点窗口", difficulty: 2,
+    q: "bump2d节点中，Bump Value和Bump Depth分别控制什么？",
+    options: [
+      "Bump Value=凹凸颜色，Bump Depth=凹凸方向",
+      "Bump Value=连接黑白凹凸贴图或法线贴图，Bump Depth=凹凸强度",
+      "Bump Value=凹凸大小，Bump Depth=凹凸数量",
+      "Bump Value=高度值，Bump Depth=深度值"
+    ],
+    answer: 1,
+    explanation: "bump2d是凹凸节点。Bump Value(凹凸值)：连接黑白凹凸贴图或法线贴图；Bump Depth(凹凸深度)：控制凹凸的强度。"
+  },
+  {
+    id: 37, category: "材质节点窗口", difficulty: 1,
+    q: "Ai Add节点的作用是什么？",
+    options: [
+      "将两张图片或颜色相减",
+      "将两张图片或颜色相加，输出相加后的结果",
+      "将两张图片混合",
+      "将颜色反转"
+    ],
+    answer: 1,
+    explanation: "Ai Add节点用于将两张图片或颜色相加，输出相加后的结果，也可以用来提亮颜色。"
+  },
+
+  // ========== 七、色彩理论 ==========
+  {
+    id: 38, category: "色彩理论", difficulty: 1,
+    q: "在Maya的Ai Standard Surface中，roughness、metalness、transmission等0-1范围的参数，如何使用颜色来控制？",
+    options: [
+      "这些参数不能用颜色控制",
+      "黑色=0，白色=1，灰色=0.5，以此类推",
+      "红色=0，蓝色=1",
+      "颜色越暖值越大"
+    ],
+    answer: 1,
+    explanation: "在0-1范围的参数中(如roughness、metalness、transmission等)，黑色代表0，白色代表1，灰色/50%灰代表0.5，以此类推。"
+  },
+  {
+    id: 39, category: "色彩理论", difficulty: 1,
+    q: "在RGB色彩体系中，白色(1,1,1)和黑色(0,0,0)分别由什么构成？",
+    options: [
+      "白色=RGB全为0，黑色=RGB全为1",
+      "白色=RGB全为1(即1,1,1)，黑色=RGB全为0(即0,0,0)",
+      "白色=(0,1,0)，黑色=(1,0,1)",
+      "白色=(0.5,0.5,0.5)，黑色=(0,0,1)"
+    ],
+    answer: 1,
+    explanation: "任何颜色都可以用RGB三个通道0-1的数值来表示。白色是(1,1,1)即RGB三个通道全满，黑色是(0,0,0)即RGB三个通道全无。"
+  },
+  {
+    id: 40, category: "色彩理论", difficulty: 2,
+    q: "纯黄色和纯紫色在RGB中分别由哪两个通道组成？",
+    options: [
+      "黄色=红+蓝(1,0,1)，紫色=红+绿(1,1,0)",
+      "黄色=红+绿(1,1,0)，紫色=红+蓝(1,0,1)",
+      "黄色=绿+蓝(0,1,1)，紫色=红+绿(1,1,0)",
+      "黄色=红+绿(1,1,0)，紫色=蓝+绿(0,1,1)"
+    ],
+    answer: 1,
+    explanation: "黄色=红(1)+绿(1)+蓝(0)=(1,1,0)；紫色=红(1)+绿(0)+蓝(1)=(1,0,1)。"
+  },
+  {
+    id: 41, category: "色彩理论", difficulty: 2,
+    q: "将一张黑白贴图连接到roughness参数上，黑色部分和白色部分分别代表什么？",
+    options: [
+      "黑色=粗糙(roughness=0)，白色=光滑(roughness=1)",
+      "黑色=光滑(roughness=0)，白色=粗糙(roughness=1)",
+      "黑色和白色对roughness没有影响",
+      "黑色=半光滑(roughness=0.5)，白色=半粗糙(roughness=0.5)"
+    ],
+    answer: 1,
+    explanation: "黑色=0对应roughness=0(完全光滑)，白色=1对应roughness=1(完全粗糙)。灰色则对应0.2、0.3、0.5等中间值，介于光滑和完全粗糙之间。"
+  },
+
+  // ========== 八、SSS (次表面散射) ==========
+  {
+    id: 42, category: "SSS次表面散射", difficulty: 1,
+    q: "SSS的全称和中文含义是什么？",
+    options: [
+      "Surface Smooth Scatter，表面光滑散射",
+      "Sub Surface Scattering，次表面散射",
+      "Soft Shadow Scale，软阴影缩放",
+      "Specular Scatter System，高光散射系统"
+    ],
+    answer: 1,
+    explanation: "SSS全称是 Sub Surface Scattering，即次表面散射，用于模拟光线进入物体内部后散射的效果。"
+  },
+  {
+    id: 43, category: "SSS次表面散射", difficulty: 2,
+    q: "SSS次表面散射主要用于模拟哪些材质？",
+    options: [
+      "金属、玻璃、镜子",
+      "皮肤、蜡烛、玉石、水母等半透明材质",
+      "木材、石头、布料",
+      "塑料、橡胶、纸张"
+    ],
+    answer: 1,
+    explanation: "SSS用于模拟皮肤、蜡烛、玉石、水母等半透明材质——光线进入物体内部后在内部散射再从表面射出。"
+  },
+
+  // ========== 九、Substance Painter ==========
+  {
+    id: 44, category: "Substance Painter", difficulty: 2,
+    q: "Substance Painter的图层系统相当于Arnold的什么？与Arnold的最大不同是什么？",
+    options: [
+      "相当于灯光层，不同的是SP无法控制颜色",
+      "相当于Arnold的材质层(颜色、粗糙度、金属度等层)，不同的是SP某些通道默认不可控",
+      "相当于渲染层，不同的是SP只有一层",
+      "相当于贴图层，不同的是SP不能分层"
+    ],
+    answer: 1,
+    explanation: "SP的图层相当于Arnold的材质层，也包括颜色、粗糙度、金属度等层。与Arnold材质较大的不同是：SP并不是所有通道都默认可控，某些通道默认不可见。"
+  },
+  {
+    id: 45, category: "Substance Painter", difficulty: 2,
+    q: "SP中图层混合与PS图层的相似点是什么？",
+    options: [
+      "完全一样，上层总会遮住下层",
+      "类似于PS图层混合，上层不一定完全遮住下层——黑色遮罩=完全不透明(遮住下层)，白色遮罩=完全透明(显示下层)，灰色=半透明",
+      "完全不同，SP图层是独立的",
+      "SP不支持图层混合"
+    ],
+    answer: 1,
+    explanation: "SP的图层混合类似于PS图层：黑色遮罩=该图层完全不透明(完全遮住下层)，白色遮罩=该图层完全透明(显示下层)，灰色遮罩=半透明状态。"
+  },
+  {
+    id: 46, category: "Substance Painter", difficulty: 3,
+    q: "SP中使用通道图层遮罩的正确方法是？",
+    options: [
+      "下层加遮罩，上层不加",
+      "上下层都加遮罩",
+      "下层图层不要加遮罩，上层图层加遮罩——这样才能实现特定材质通道的遮罩效果",
+      "只能在最顶层加遮罩"
+    ],
+    answer: 2,
+    explanation: "通道图层遮罩用于实现特定材质通道的遮罩：下层图层不要加遮罩，上层图层加遮罩。例如上层是金属划痕、下层是基础材质，上层加黑色遮罩后，只有划痕部分显示金属，其余部分保留基础材质。"
+  },
+  {
+    id: 47, category: "Substance Painter", difficulty: 1,
+    q: "在SP中如何修改默认环境光角度？",
+    options: [
+      "通过菜单设置",
+      "Shift+右键 拖拽修改默认环境光角度",
+      "Ctrl+右键旋转",
+      "在属性面板中输入角度值"
+    ],
+    answer: 1,
+    explanation: "在SP中，使用 Shift+右键 拖拽可以修改默认环境光的角度。"
+  },
+
+  // ========== 十、法线贴图格式 ==========
+  {
+    id: 48, category: "法线贴图格式", difficulty: 2,
+    q: "OpenGL和DirectX法线贴图格式分别用于哪些软件？",
+    options: [
+      "OpenGL: 3ds Max/Unreal，DirectX: Maya/C4D/Unity",
+      "OpenGL: Maya/C4D/Unity3D，DirectX: 3ds Max/Unreal",
+      "两者通用，没有区别",
+      "OpenGL: Blender，DirectX: Houdini"
+    ],
+    answer: 1,
+    explanation: "OpenGL格式用于：Maya、C4D、Unity3D；DirectX格式用于：3ds Max、Unreal。两者的法线方向不同，不能混用。"
+  },
+  {
+    id: 49, category: "法线贴图格式", difficulty: 3,
+    q: "DirectX和OpenGL法线贴图的方向差异是什么？",
+    options: [
+      "DirectX: Y轴朝内，OpenGL: Z轴朝内",
+      "DirectX: Z轴朝内，OpenGL: Y轴朝内",
+      "两者方向完全相同",
+      "DirectX: X轴朝内，OpenGL: Y轴朝内"
+    ],
+    answer: 1,
+    explanation: "两种格式的法线方向存在差异：DirectX格式Z轴朝内，OpenGL格式Y轴朝内。因此烘焙设置不同，法线方向也不同。"
+  },
+  {
+    id: 50, category: "法线贴图格式", difficulty: 2,
+    q: "导出模型前，在SP中法线格式应该匹配目标软件，以下哪个配对是错误的？",
+    options: [
+      "Maya → OpenGL",
+      "Unity3D → OpenGL",
+      "Unreal → OpenGL",
+      "3ds Max → DirectX"
+    ],
+    answer: 2,
+    explanation: "Unreal使用DirectX格式，不是OpenGL。正确的配对：Maya/C4D/Unity3D → OpenGL；3ds Max/Unreal → DirectX。"
+  },
+
+  // ========== 十一、烘焙 ==========
+  {
+    id: 51, category: "烘焙与通道", difficulty: 2,
+    q: "模型导入SP后，需要先进行什么操作来获取Curvature、Normal、AO等通道？",
+    options: [
+      "直接开始上材质",
+      "先进行烘焙(Bake)，获取Curvature(曲率)、Normal(法线)、AO(环境光遮蔽)等通道",
+      "先展开UV",
+      "先调整模型大小"
+    ],
+    answer: 1,
+    explanation: "模型导入SP后需要先进行烘焙，获取Curvature(曲率，记录模型硬边)、Normal(法线)、AO(环境光遮蔽)等通道信息。"
+  },
+  {
+    id: 52, category: "烘焙与通道", difficulty: 3,
+    q: "SP中，SSS、Opacity等材质属性需要在什么位置设置？",
+    options: [
+      "在颜色通道中设置",
+      "在特定的材质通道中设置",
+      "在图层混合中设置",
+      "在导出设置中设置"
+    ],
+    answer: 1,
+    explanation: "SSS、Opacity等材质属性的通道需要在特定的通道位置设置，不是在任意通道中都能设置的。"
+  },
+  {
+    id: 53, category: "烘焙与通道", difficulty: 2,
+    q: "SP中Height通道的作用是什么？与Arnold中的什么节点功能类似？",
+    options: [
+      "记录颜色信息，类似ColorCorrect",
+      "记录表面的凹凸信息——白色=凸起，黑色=凹陷，相当于Arnold的Bump节点",
+      "记录法线方向，类似Normal Map",
+      "记录透明度，类似Opacity"
+    ],
+    answer: 1,
+    explanation: "Height通道记录表面的凹凸信息：白色部分凸起，黑色部分凹陷。功能相当于Arnold节点中的Bump。"
+  },
+  {
+    id: 54, category: "烘焙与通道", difficulty: 2,
+    q: "SP中的锚点(Anchor Point)有什么作用？",
+    options: [
+      "用于固定图层位置",
+      "可以记录下方所有图层的信息，方便其他图层调用",
+      "用于导出贴图",
+      "用于调整UV"
+    ],
+    answer: 1,
+    explanation: "锚点可以记录下方所有图层的信息/效果，方便其他图层去调用这些信息，避免重复操作。"
+  },
+
+  // ========== 十二、观察参考(石头材质分析) ==========
+  {
+    id: 55, category: "材质观察方法", difficulty: 2,
+    q: "根据文档，分析石头参考图时第一要观察什么？",
+    options: [
+      "直接看颜色",
+      "观察纹理变化：底色是什么颜色、基层凹凸有什么特征",
+      "先调整灯光",
+      "先确定材质球类型"
+    ],
+    answer: 1,
+    explanation: "观察参考(石头为例)的第一步是观察纹理变化：底色是什么颜色、基层凹凸有什么特征(如凹凸感强烈还是微弱)。"
+  },
+  {
+    id: 56, category: "材质观察方法", difficulty: 2,
+    q: "分析材质时，除了纹理还需观察哪些方面？",
+    options: [
+      "只需要看颜色就够了",
+      "颜色变化(大面积脏迹/小面积杂色)、粗糙度(光滑/粗糙)、凹凸细节(划痕/裂缝/凹陷/苔藓)、材质层次(是否有苔藓层/灰尘层等，不仅是颜色变化还有粗糙度和高度变化)",
+      "只需要看粗糙度",
+      "只需要看凹凸"
+    ],
+    answer: 1,
+    explanation: "全面观察包括：①颜色变化(大面积的脏迹、小面积的杂色) ②粗糙度(光滑还是粗糙) ③凹凸细节(划痕、裂缝、凹陷、苔藓、凸起等) ④材质层次(除基层外还有苔藓层、灰尘层、脏迹层等，不仅有颜色变化还有粗糙度和高度凹凸的变化)。"
+  },
+  {
+    id: 57, category: "材质观察方法", difficulty: 3,
+    q: "材质层次中，苔藓层、灰尘层、脏迹层等，它们的变化仅限于颜色吗？",
+    options: [
+      "是的，只有颜色变化",
+      "不仅有颜色变化，还有粗糙度、高度(凹凸)的变化",
+      "只有粗糙度变化",
+      "只有高度变化"
+    ],
+    answer: 1,
+    explanation: "材质层次中的苔藓层、灰尘层、脏迹层等，不只有颜色变化，还有粗糙度、高度凹凸的变化。这是一个综合效果。"
+  },
+
+  // ========== 十三、黑边缘 (Edge Wear) ==========
+  {
+    id: 58, category: "材质效果-黑边缘", difficulty: 4,
+    q: "SP中制作黑边缘(Edge Wear)效果分为几层？第一层是什么？",
+    options: [
+      "分2层，第一层是色阶",
+      "分4层，第一层是黑白脏迹层，用于区分不同材质",
+      "分3层，第一层是模糊",
+      "分5层，第一层是颜色填充"
+    ],
+    answer: 1,
+    explanation: "黑边缘是重要的材质层次效果，共分4层：①第一层：黑白脏迹层(区分不同材质)；②第二层：highpass滤镜增加对比度；③第三层：第一层的复制(锚点层)+与对比度结果相乘→保留暗色去除亮色→内部去掉外部保留→形成内部小细节；④第四层：色阶控制边缘范围和强度。"
+  },
+  {
+    id: 59, category: "材质效果-黑边缘", difficulty: 4,
+    q: "黑边缘效果中，第二层使用什么滤镜？目的是什么？",
+    options: [
+      "模糊滤镜，柔化边缘",
+      "highpass(高通)滤镜，增加对比度",
+      "色阶滤镜，调整亮度",
+      "噪点滤镜，增加细节"
+    ],
+    answer: 1,
+    explanation: "第二层使用highpass(高通)滤镜，目的是增加对比度。"
+  },
+  {
+    id: 60, category: "材质效果-黑边缘", difficulty: 4,
+    q: "黑边缘效果中，第四层色阶的作用是什么？",
+    options: [
+      "改变颜色",
+      "控制边缘的范围和强度大小",
+      "增加噪点",
+      "模糊边缘"
+    ],
+    answer: 1,
+    explanation: "第四层色阶用于控制黑边缘的范围和强度大小，是一个调节层。"
+  },
+
+  // ========== 十四、软边缘 ==========
+  {
+    id: 61, category: "材质效果-软边缘", difficulty: 4,
+    q: "软边缘效果是基于什么制作的？",
+    options: [
+      "颜色贴图",
+      "黑白脏迹版(Grunge Map)",
+      "法线贴图",
+      "高度贴图"
+    ],
+    answer: 1,
+    explanation: "软边缘是基于黑白脏迹版(Grunge Map)来制作的。"
+  },
+  {
+    id: 62, category: "材质效果-软边缘", difficulty: 4,
+    q: "制作软边缘的核心步骤是什么？",
+    options: [
+      "直接使用脏迹版",
+      "模糊+色阶处理原脏迹版→边缘扩散→形成软边缘；再与原始脏迹版混合：内部被提亮，只留下边缘",
+      "只使用色阶调整",
+      "只使用模糊滤镜"
+    ],
+    answer: 1,
+    explanation: "软边缘制作：用模糊+色阶处理原脏迹版→模拟磨损边缘的扩散→形成软边缘。再与原始脏迹版混合(内部被提亮)，只留下边缘效果。"
+  },
+
+  // ========== 十五、皮肤材质 ==========
+  {
+    id: 63, category: "皮肤材质", difficulty: 3,
+    q: "制作皮肤材质时一般使用什么色调？",
+    options: [
+      "纯白色调",
+      "黄金色调+血红色调",
+      "冷蓝色调",
+      "灰色调"
+    ],
+    answer: 1,
+    explanation: "皮肤材质制作时一般采用黄金色调+血红色调。"
+  },
+  {
+    id: 64, category: "皮肤材质", difficulty: 3,
+    q: "皮肤材质通常分为几个颜色层？各层的作用是什么？",
+    options: [
+      "2层：亮部和暗部",
+      "3层：黄色层(表皮)、红色层(血管/组织)、蓝色层(深层组织)，通过半透明模拟皮肤下方的血管和组织",
+      "4层：红绿蓝+透明",
+      "1层：统一肤色"
+    ],
+    answer: 1,
+    explanation: "皮肤材质通常分3层：黄色层(表皮基色)、红色层(血管/组织)、蓝色层(深层组织)。红色和蓝色层通过半透明来模拟皮肤下方的血管、组织等结构。"
+  },
+  {
+    id: 65, category: "皮肤材质", difficulty: 3,
+    q: "如果皮肤材质的红色太强导致偏红，应该如何调整？",
+    options: [
+      "增加红色",
+      "降低半透明度(Transmission)，使红色和蓝色减弱",
+      "增加蓝色",
+      "增加黄色"
+    ],
+    answer: 1,
+    explanation: "如果红色太多导致皮肤偏红，可以降低半透明度(Transmission)，使红色和蓝色层的影响减弱，让黄色表皮层更加突出。"
+  },
+
+  // ========== 十六、映射工具 ==========
+  {
+    id: 66, category: "工具与快捷键", difficulty: 2,
+    q: "SP中映射工具的快捷键是什么？",
+    options: [
+      "Ctrl+左键",
+      "S + 数字键 + 中键 + 右键",
+      "Alt+右键",
+      "Shift+中键"
+    ],
+    answer: 1,
+    explanation: "SP中的映射工具快捷键是：S + 数字键 + 鼠标中键 + 鼠标右键。"
+  },
+
+  // ========== 十七、灯光原理 ==========
+  {
+    id: 67, category: "灯光原理", difficulty: 3,
+    q: "材质渲染效果不理想时，除了材质本身，还应该考虑什么因素？",
+    options: [
+      "只检查材质参数即可",
+      "可能是灯光原因——灯光与材质互相影响极大，灯光过亮会导致材质过亮、饱和度低",
+      "只调整渲染设置",
+      "只换一个材质球"
+    ],
+    answer: 1,
+    explanation: "材质效果不理想时，不一定是材质本身的原因，很可能是灯光原因。灯光与材质互相影响极大，灯光过亮→材质也显得过亮、饱和度较低。"
+  },
+  {
+    id: 68, category: "灯光原理", difficulty: 3,
+    q: "灯光强度过低会导致什么问题？",
+    options: [
+      "材质颜色更鲜艳",
+      "灯光无法穿透模型，3S(SSS)效果无法呈现",
+      "渲染速度更快",
+      "阴影更清晰"
+    ],
+    answer: 1,
+    explanation: "灯光强度过低可能导致灯光无法穿透模型，SSS(次表面散射)效果无法呈现。"
+  },
+  {
+    id: 69, category: "灯光原理", difficulty: 2,
+    q: "布光时应该如何处理灯光角度？",
+    options: [
+      "所有灯光使用同一角度",
+      "多盏不同角度的灯光相互平衡，避免大面积灯光同一角度导致画面平淡难看",
+      "只用一盏灯即可",
+      "灯光角度不重要"
+    ],
+    answer: 1,
+    explanation: "布光时应有多个不同角度的灯光互相平衡。避免大面积灯光都在同一角度，否则画面会很平、很难看。"
+  },
+
+  // ========== 十八、Maya灯光 ==========
+  {
+    id: 70, category: "Maya灯光", difficulty: 3,
+    q: "Maya灯光的Normalize(归一化)参数，勾选与不勾选有什么区别？",
+    options: [
+      "勾选：灯光亮度固定，灯光越大越暗；不勾选：单位灯光亮度固定，灯光越大越亮",
+      "勾选：灯光越大越亮；不勾选：灯光越大越暗",
+      "两者没有区别",
+      "勾选：灯光颜色归一化；不勾选：颜色保持不变"
+    ],
+    answer: 0,
+    explanation: "Normalize(归一化)：勾选时→灯光亮度是确定的，灯光面积越大越暗；不勾选时→单位灯光亮度固定，灯光面积越大越亮。"
+  },
+  {
+    id: 71, category: "Maya灯光", difficulty: 2,
+    q: "IES灯光是什么？",
+    options: [
+      "一种环境光",
+      "通过IES格式文件生成特定形状灯光的灯光类型",
+      "一种点光源",
+      "平行光的别名"
+    ],
+    answer: 1,
+    explanation: "IES灯光是通过IES格式的文件/图像来生成特定形状的灯光，可以模拟真实灯具的光照分布。"
+  },
+  {
+    id: 72, category: "Maya灯光", difficulty: 2,
+    q: "Maya中的平行光(Directional Light)有什么特点？",
+    options: [
+      "灯光越近越亮",
+      "无限远的灯光，用于模拟太阳光；缩放和移动无效，只有旋转能改变光照角度；形成较硬的阴影",
+      "光线向四周均匀发散",
+      "灯光范围有限"
+    ],
+    answer: 1,
+    explanation: "平行光是无限远的灯光，适合模拟太阳光(白天的太阳)。与Sky Dome Light类似，缩放和移动操作无效，只有旋转能够改变光照角度。平行光形成的阴影比较硬。"
+  },
+  {
+    id: 73, category: "Maya灯光", difficulty: 1,
+    q: "Maya中常见的灯光类型有哪些？",
+    options: [
+      "只有点光源",
+      "面光源(Area Light)、点光源(Point Light)、聚光灯(Spot Light)、平行光(Directional Light)等",
+      "只有环境光",
+      "只有平行光"
+    ],
+    answer: 1,
+    explanation: "Maya中常见的灯光类型包括面光源、点光源、聚光灯、平行光等。"
+  },
+];
+
+// ==================== 分类信息 ====================
+const categories = [
+  { id: "Maya基础", name: "Maya基础 & Arnold", icon: "🖥️" },
+  { id: "Sky Dome Light", name: "Sky Dome Light", icon: "🌤️" },
+  { id: "Ai Standard Surface", name: "Ai Standard Surface", icon: "🎨" },
+  { id: "渲染设置", name: "渲染设置", icon: "⚙️" },
+  { id: "渲染窗口", name: "渲染窗口", icon: "🪟" },
+  { id: "材质节点窗口", name: "材质节点窗口", icon: "🔌" },
+  { id: "色彩理论", name: "色彩理论", icon: "🌈" },
+  { id: "SSS次表面散射", name: "SSS次表面散射", icon: "💡" },
+  { id: "Substance Painter", name: "Substance Painter", icon: "🖌️" },
+  { id: "法线贴图格式", name: "法线贴图格式", icon: "📐" },
+  { id: "烘焙与通道", name: "烘焙与通道", icon: "🔥" },
+  { id: "材质观察方法", name: "材质观察方法", icon: "🔍" },
+  { id: "材质效果-黑边缘", name: "黑边缘(Edge Wear)", icon: "⬛" },
+  { id: "材质效果-软边缘", name: "软边缘", icon: "🔲" },
+  { id: "皮肤材质", name: "皮肤材质", icon: "🧑" },
+  { id: "工具与快捷键", name: "工具与快捷键", icon: "⌨️" },
+  { id: "灯光原理", name: "灯光原理", icon: "💡" },
+  { id: "Maya灯光", name: "Maya灯光", icon: "🔆" },
+];
+
+// ==================== 应用状态 ====================
+let state = {
+  screen: 'start', // start | quiz | result
+  mode: 'all',     // all | category | random
+  selectedCats: [],
+  questions: [],
+  currentIndex: 0,
+  answers: [],     // {questionId, selectedOption, isCorrect}
+  answered: false,
+  score: 0,
+};
+
+// ==================== 渲染函数 ====================
+const app = document.getElementById('app');
+
+function renderStart() {
+  const allSelected = state.selectedCats.length === 0 || state.selectedCats.length === categories.length;
+  const selectedSet = new Set(state.selectedCats);
+
+  app.innerHTML = `
+    <div class="start-screen">
+      <h1>🎨 材质灯光复习测验</h1>
+      <p class="subtitle">Maya Arnold · Substance Painter · 材质灯光全面复习</p>
+      <p style="color:#aaa;margin-bottom:10px;">共 <strong>${allQuestions.length}</strong> 道题目，覆盖 <strong>${categories.length}</strong> 个知识模块，<strong>每个知识点都不落下</strong></p>
+
+      <div class="mode-select">
+        <button class="mode-btn ${state.mode === 'all' ? 'active' : ''}" onclick="setMode('all')">📚 全部题目</button>
+        <button class="mode-btn ${state.mode === 'category' ? 'active' : ''}" onclick="setMode('category')">📂 按模块选择</button>
+        <button class="mode-btn ${state.mode === 'random' ? 'active' : ''}" onclick="setMode('random')">🎲 随机抽题</button>
+      </div>
+
+      <div id="catSection" class="${state.mode === 'category' ? '' : 'hidden'}">
+        <p style="color:#aaa;margin:10px 0;">选择要复习的知识模块（不选则默认全选）：</p>
+        <div class="category-grid">
+          ${categories.map(c => `
+            <label class="cat-check">
+              <input type="checkbox" value="${c.id}" ${selectedSet.has(c.id) ? 'checked' : ''} onchange="toggleCat('${c.id}')">
+              ${c.icon} ${c.name}
+            </label>
+          `).join('')}
+        </div>
+        <button class="mode-btn" onclick="selectAllCats()" style="margin-top:8px;">全选 / 取消全选</button>
+        ${state.mode === 'random' ? `
+          <div style="margin-top:12px;">
+            <label style="color:#aaa;">随机题目数量：</label>
+            <input type="number" id="randomCount" value="20" min="5" max="${allQuestions.length}"
+              style="width:70px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:#fff;text-align:center;font-size:1em;">
+          </div>
+        ` : ''}
+      </div>
+
+      <button class="btn-start" onclick="startQuiz()">🚀 开始测验</button>
+      <p style="color:#666;margin-top:12px;font-size:0.8em;">题目基于《材质灯光复习》文档 · 每题选择后立即显示解析</p>
+    </div>
+  `;
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  if (mode === 'all') state.selectedCats = [];
+  if (mode === 'category' && state.selectedCats.length === 0) {
+    state.selectedCats = categories.map(c => c.id);
+  }
+  renderStart();
+}
+
+function toggleCat(id) {
+  if (state.selectedCats.includes(id)) {
+    state.selectedCats = state.selectedCats.filter(c => c !== id);
+  } else {
+    state.selectedCats.push(id);
+  }
+  renderStart();
+}
+
+function selectAllCats() {
+  if (state.selectedCats.length === categories.length) {
+    state.selectedCats = [];
+  } else {
+    state.selectedCats = categories.map(c => c.id);
+  }
+  renderStart();
+}
+
+function shuffleOptionsForQuestion(q) {
+  const n = q.options.length;
+  const indices = Array.from({length: n}, (_, i) => i);
+  // Fisher-Yates shuffle
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  const newOptions = indices.map(i => q.options[i]);
+  const newAnswer = indices.indexOf(q.answer);
+  return { ...q, options: newOptions, answer: newAnswer };
+}
+
+function startQuiz() {
+  let pool = [...allQuestions];
+
+  if (state.mode === 'category' && state.selectedCats.length > 0) {
+    const catSet = new Set(state.selectedCats);
+    pool = pool.filter(q => catSet.has(q.category));
+  }
+
+  if (state.mode === 'random') {
+    const countInput = document.getElementById('randomCount');
+    const count = countInput ? Math.min(parseInt(countInput.value) || 20, pool.length) : Math.min(20, pool.length);
+    pool = shuffleArray(pool).slice(0, count);
+  }
+
+  // 🔀 每道题的选项顺序随机打乱，避免正确答案总在同一个位置
+  pool = pool.map(q => shuffleOptionsForQuestion(q));
+
+  if (pool.length === 0) {
+    alert('没有选中任何题目，请至少选择一个分类！');
+    return;
+  }
+
+  state.questions = pool;
+  state.currentIndex = 0;
+  state.answers = [];
+  state.answered = false;
+  state.score = 0;
+  state.screen = 'quiz';
+  renderQuiz();
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (Math.random() * Date.now()) % (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderQuiz() {
+  const q = state.questions[state.currentIndex];
+  if (!q) { showResult(); return; }
+
+  const prevAnswer = state.answers.find(a => a.questionId === q.id);
+  const answered = !!prevAnswer;
+  const selectedOpt = prevAnswer ? prevAnswer.selectedOption : -1;
+  const totalQuestions = state.questions.length;
+  const progress = ((state.currentIndex) / totalQuestions) * 100;
+  const catInfo = categories.find(c => c.id === q.category);
+
+  const diffStars = '⭐'.repeat(q.difficulty);
+
+  app.innerHTML = `
+    <div class="quiz-header">
+      <span class="progress-info">第 <strong>${state.currentIndex + 1}</strong> / ${totalQuestions} 题</span>
+      <span class="progress-info">得分: <strong style="color:#f6d365;">${state.score}</strong></span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:${progress}%"></div>
+    </div>
+
+    <span class="category-badge">${catInfo ? catInfo.icon : ''} ${q.category}</span>
+    <span style="color:#888;font-size:0.8em;margin-left:8px;">难度: ${diffStars}</span>
+
+    <div class="question-num">Q${state.currentIndex + 1}.</div>
+    <div class="question-text">${q.q}</div>
+
+    <ul class="options-list">
+      ${q.options.map((opt, i) => {
+        let cls = '';
+        if (answered) {
+          cls += ' disabled';
+          if (i === q.answer) cls += ' correct';
+          else if (i === selectedOpt && i !== q.answer) cls += ' wrong';
+        } else if (i === selectedOpt) {
+          cls += ' selected';
+        }
+        const letters = ['A', 'B', 'C', 'D'];
+        return `
+          <li class="option-item${cls}" onclick="selectOption(${i})">
+            <span class="option-letter">${letters[i]}</span>${opt}
+          </li>`;
+      }).join('')}
+    </ul>
+
+    ${answered ? `
+      <div class="explanation">
+        <strong>💡 解析：</strong>${q.explanation}
+      </div>
+    ` : ''}
+
+    <div class="quiz-buttons">
+      ${answered ? `
+        <button class="btn-next" onclick="nextQuestion()">
+          ${state.currentIndex < totalQuestions - 1 ? '下一题 ▶' : '查看结果 📊'}
+        </button>
+      ` : `
+        <span style="color:#888;font-size:0.85em;">👆 请选择一个选项</span>
+      `}
+    </div>
+  `;
+}
+
+function selectOption(index) {
+  if (state.answered) return;
+  const q = state.questions[state.currentIndex];
+  const isCorrect = index === q.answer;
+
+  state.answers.push({
+    questionId: q.id,
+    selectedOption: index,
+    isCorrect: isCorrect,
+    category: q.category,
+  });
+
+  if (isCorrect) state.score++;
+  state.answered = true;
+  renderQuiz();
+}
+
+function nextQuestion() {
+  state.currentIndex++;
+  state.answered = false;
+  if (state.currentIndex >= state.questions.length) {
+    showResult();
+  } else {
+    renderQuiz();
+  }
+}
+
+function showResult() {
+  state.screen = 'result';
+  const total = state.questions.length;
+  const score = state.score;
+  const pct = Math.round((score / total) * 100);
+  const scoreDeg = (score / total) * 360;
+
+  let msg = '';
+  if (pct >= 90) msg = '🏆 太棒了！你已经全面掌握了材质和灯光的核心知识！';
+  else if (pct >= 75) msg = '👍 不错！基础知识扎实，再巩固一下薄弱环节就完美了！';
+  else if (pct >= 60) msg = '📖 还需要加油哦！建议重新过一遍文档中的重点内容。';
+  else msg = '📚 基础还不够牢固，强烈建议重新复习原文档再来挑战！';
+
+  // Category breakdown
+  const catScores = {};
+  const catTotals = {};
+  state.answers.forEach(a => {
+    if (!catScores[a.category]) { catScores[a.category] = 0; catTotals[a.category] = 0; }
+    catTotals[a.category]++;
+    if (a.isCorrect) catScores[a.category]++;
+  });
+  // Fill in categories that had questions
+  state.questions.forEach(q => {
+    if (!catTotals[q.category]) catTotals[q.category] = 0;
+    if (!catScores[q.category]) catScores[q.category] = 0;
+  });
+
+  const catRows = Object.keys(catTotals).sort((a, b) => {
+    const pctA = catTotals[a] > 0 ? catScores[a] / catTotals[a] : 0;
+    const pctB = catTotals[b] > 0 ? catScores[b] / catTotals[b] : 0;
+    return pctA - pctB;
+  }).map(cat => {
+    const catPct = catTotals[cat] > 0 ? Math.round((catScores[cat] / catTotals[cat]) * 100) : 0;
+    const catInfo = categories.find(c => c.id === cat);
+    const color = catPct >= 80 ? '#4caf50' : catPct >= 60 ? '#ff9800' : '#f44336';
+    return `
+      <div class="cat-score-row">
+        <span>${catInfo ? catInfo.icon : ''} ${cat}</span>
+        <div class="cat-score-bar"><div class="cat-score-fill" style="width:${catPct}%;background:${color};"></div></div>
+        <span style="color:${color};min-width:60px;text-align:right;">${catScores[cat]}/${catTotals[cat]} (${catPct}%)</span>
+      </div>`;
+  }).join('');
+
+  // Wrong questions
+  const wrongAnswers = state.answers.filter(a => !a.isCorrect);
+  const wrongQuestions = wrongAnswers.map(a => {
+    const q = allQuestions.find(qq => qq.id === a.questionId);
+    return q;
+  }).filter(Boolean);
+
+  app.innerHTML = `
+    <div class="result-screen">
+      <h1>📊 测验结果</h1>
+      <div class="score-circle" style="--score-pct:${scoreDeg}deg">
+        <div class="score-inner">
+          <div class="score-number">${pct}%</div>
+          <div class="score-label">正确率</div>
+        </div>
+      </div>
+      <div class="result-msg">${msg}</div>
+      <div class="result-detail">
+        共 <strong>${total}</strong> 题 · 答对 <strong style="color:#4caf50;">${score}</strong> 题 · 答错 <strong style="color:#f44336;">${total - score}</strong> 题
+      </div>
+
+      ${Object.keys(catTotals).length > 1 ? `
+        <h3 style="margin-top:20px;text-align:left;">📋 各模块得分</h3>
+        <div class="category-scores">${catRows}</div>
+      ` : ''}
+
+      ${wrongQuestions.length > 0 ? `
+        <h3 style="margin-top:20px;text-align:left;color:#f44336;">❌ 错题回顾</h3>
+        <div style="text-align:left;">
+          ${wrongQuestions.map((q, i) => {
+            const a = wrongAnswers[i];
+            const letters = ['A', 'B', 'C', 'D'];
+            return `
+              <div style="padding:12px;margin:8px 0;border-radius:10px;background:rgba(244,67,54,0.08);border:1px solid rgba(244,67,54,0.2);">
+                <div style="color:#f6d365;font-size:0.8em;">${q.category}</div>
+                <div style="margin:6px 0;">${q.q}</div>
+                <div style="color:#f44336;">❌ 你的答案：${letters[a.selectedOption]}. ${q.options[a.selectedOption]}</div>
+                <div style="color:#4caf50;">✅ 正确答案：${letters[q.answer]}. ${q.options[q.answer]}</div>
+                <div style="color:#a5d6a7;font-size:0.85em;margin-top:4px;">💡 ${q.explanation}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      ` : `
+        <div style="margin-top:20px;color:#4caf50;">🎉 全部答对！你对材质灯光知识掌握得非常好！</div>
+      `}
+
+      <button class="btn-restart" onclick="restartQuiz()">🔄 再来一次</button>
+      <button class="btn-review" onclick="reviewAll()">📖 浏览全部题目与解析</button>
+    </div>
+  `;
+}
+
+function reviewAll() {
+  state.screen = 'quiz';
+  // 🔀 浏览模式同样打乱选项顺序
+  state.questions = allQuestions.map(q => shuffleOptionsForQuestion(q));
+  state.currentIndex = 0;
+  state.answers = [];
+  state.answered = false;
+  state.score = 0;
+  renderQuiz();
+}
+
+function restartQuiz() {
+  state.screen = 'start';
+  state.questions = [];
+  state.currentIndex = 0;
+  state.answers = [];
+  state.answered = false;
+  state.score = 0;
+  renderStart();
+}
+
+// ==================== 初始渲染 ====================
+renderStart();
+</script>
+</body>
+</html>
